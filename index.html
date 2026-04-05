@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0f">
+<title>ОТВЫК — Сила воли</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #13131a;
+  --surface2: #1c1c27;
+  --border: #2a2a3a;
+  --green: #39ff8c;
+  --green-dim: #1a4d35;
+  --red: #ff3a5c;
+  --red-dim: #4d1a22;
+  --gold: #ffd700;
+  --gold-dim: #4d3f00;
+  --blue: #4a9eff;
+  --text: #e8e8f0;
+  --muted: #6b6b80;
+  --radius: 16px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Raleway', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-bottom: 100px;
+}
+
+/* NOISE TEXTURE */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* HEADER */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,10,15,0.9);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  background: linear-gradient(135deg, var(--green), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.streak-badge {
+  background: var(--gold-dim);
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 13px;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* NAV TABS */
+.nav-tabs {
+  display: flex;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  position: sticky;
+  top: 65px;
+  z-index: 99;
+}
+
+.nav-tabs::-webkit-scrollbar { display: none; }
+
+.nav-tab {
+  flex: 1;
+  min-width: 80px;
+  padding: 14px 8px;
+  text-align: center;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.nav-tab.active {
+  color: var(--green);
+  border-bottom-color: var(--green);
+}
+
+/* SCREENS */
+.screen { display: none; padding: 20px; }
+.screen.active { display: block; }
+
+/* SECTION CARD */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+/* TODAY STATUS */
+.today-status {
+  text-align: center;
+  padding: 30px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.today-status::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at center, rgba(57,255,140,0.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.today-date {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.today-label {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.today-sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ACTION BUTTONS */
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.btn {
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 700;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn:active { transform: scale(0.95); }
+
+.btn-fail {
+  background: var(--red-dim);
+  border: 2px solid var(--red);
+  color: var(--red);
+  padding: 20px 10px;
+  font-size: 12px;
+}
+
+.btn-sos {
+  background: linear-gradient(135deg, #1a0a20, #2d1040);
+  border: 2px solid #9b59b6;
+  color: #ce90ff;
+  padding: 20px 10px;
+  font-size: 13px;
+}
+
+.btn-success {
+  background: var(--green-dim);
+  border: 2px solid var(--green);
+  color: var(--green);
+  padding: 20px 10px;
+  font-size: 12px;
+}
+
+.btn-icon { font-size: 26px; }
+
+/* PROGRESS BAR */
+.progress-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.progress-label {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+.progress-count {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.progress-bar-wrap {
+  background: var(--bg);
+  border-radius: 20px;
+  height: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--gold));
+  border-radius: 20px;
+  transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+}
+
+.progress-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 20px; height: 100%;
+  background: rgba(255,255,255,0.3);
+  border-radius: 20px;
+  filter: blur(4px);
+}
+
+.progress-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.progress-input {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: 'Raleway', sans-serif;
+  font-size: 14px;
+  padding: 8px 12px;
+  width: 80px;
+  text-align: center;
+}
+
+.progress-input:focus { outline: none; border-color: var(--gold); }
+
+.btn-small {
+  background: var(--gold-dim);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* CALENDAR GRID */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  border: 2px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.cal-day.success {
+  border-color: var(--green);
+  background: var(--green-dim);
+  color: var(--green);
+}
+
+.cal-day.fail {
+  border-color: var(--red);
+  background: var(--red-dim);
+  color: var(--red);
+}
+
+.cal-day.today {
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 12px rgba(255,215,0,0.3);
+}
+
+.cal-day.future { opacity: 0.3; cursor: default; }
+
+/* JOURNAL */
+.journal-list { display: flex; flex-direction: column; gap: 12px; }
+
+.journal-entry {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.journal-entry-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.journal-date { font-size: 12px; color: var(--muted); }
+.journal-status { font-size: 12px; }
+
+.journal-text { font-size: 14px; line-height: 1.6; color: var(--text); }
+
+/* TEXTAREA */
+.journal-textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: 'Raleway', sans-serif;
+  font-size: 14px;
+  padding: 14px;
+  resize: none;
+  height: 120px;
+  line-height: 1.6;
+}
+
+.journal-textarea:focus { outline: none; border-color: var(--green); }
+
+.btn-submit {
+  background: var(--green-dim);
+  border: 1px solid var(--green);
+  color: var(--green);
+  border-radius: 12px;
+  padding: 14px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 10px;
+  transition: all 0.2s;
+}
+
+.btn-submit:active { transform: scale(0.98); }
+
+/* STATS */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+}
+
+.stat-number {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 36px;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
+.stat-label { font-size: 12px; color: var(--muted); }
+
+.stat-success .stat-number { color: var(--green); }
+.stat-fail .stat-number { color: var(--red); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.modal-overlay.show {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 30px 24px;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  transform: scale(0.9);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-overlay.show .modal { transform: scale(1); }
+
+.modal-emoji { font-size: 60px; margin-bottom: 16px; }
+
+.modal-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.modal-text { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
+
+.modal-btn {
+  background: linear-gradient(135deg, var(--green), #20c060);
+  border: none;
+  border-radius: 14px;
+  color: #000;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 14px 30px;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.2s;
+}
+
+.modal-btn:active { transform: scale(0.97); }
+
+.modal-btn.red {
+  background: linear-gradient(135deg, var(--red), #cc2040);
+  color: #fff;
+}
+
+.modal-btn.purple {
+  background: linear-gradient(135deg, #9b59b6, #6c3483);
+  color: #fff;
+}
+
+/* CONFETTI */
+.confetti-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2000;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  animation: confettiFall linear forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* EDIT MODAL EXTRAS */
+.edit-day-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.edit-btn {
+  padding: 14px;
+  border-radius: 12px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+  border: 2px solid;
+  transition: all 0.15s;
+}
+
+.edit-btn:active { transform: scale(0.95); }
+
+/* GLOW ANIM */
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 10px rgba(57,255,140,0.2); }
+  50% { box-shadow: 0 0 30px rgba(57,255,140,0.5); }
+}
+
+.glowing { animation: glow 2s ease-in-out infinite; }
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+}
+
+.empty-state-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state-text { font-size: 14px; line-height: 1.6; }
+
+/* SCROLLABLE MONTHS */
+.months-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: 12px;
+  padding-bottom: 4px;
+}
+
+.months-scroll::-webkit-scrollbar { display: none; }
+
+.month-chip {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.month-chip.active {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.weekday-labels {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.weekday-label {
+  text-align: center;
+  font-size: 9px;
+  color: var(--muted);
+  font-family: 'Unbounded', sans-serif;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 20px;
+  font-size: 13px;
+  z-index: 3000;
+  opacity: 0;
+  transition: all 0.3s;
+  white-space: nowrap;
+  max-width: 90vw;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  background: rgba(10,10,15,0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+}
+
+.bottom-nav-item {
+  flex: 1;
+  padding: 12px 0;
+  text-align: center;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 20px;
+  transition: all 0.2s;
+}
+
+.bottom-nav-item.active { color: var(--green); }
+
+.bottom-nav-label {
+  display: block;
+  font-size: 9px;
+  font-family: 'Unbounded', sans-serif;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+/* SETUP SCREEN */
+.setup-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.setup-logo {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 36px;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--green), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+
+.setup-sub {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 48px;
+  line-height: 1.6;
+}
+
+.setup-label {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+}
+
+.setup-input {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  font-family: 'Unbounded', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  padding: 16px;
+  width: 100%;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.setup-input:focus {
+  outline: none;
+  border-color: var(--green);
+}
+
+.setup-btn {
+  background: linear-gradient(135deg, var(--green), #20c060);
+  border: none;
+  border-radius: 14px;
+  color: #000;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 18px;
+  cursor: pointer;
+  width: 100%;
+  letter-spacing: 0.08em;
+}
+
+/* MOOD CIRCLES */
+.mood-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.mood-item {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 20px;
+}
+
+.mood-item.selected {
+  border-color: var(--green);
+  background: var(--green-dim);
+  transform: scale(1.05);
+}
+
+.mood-label {
+  font-size: 8px;
+  font-family: 'Unbounded', sans-serif;
+  color: var(--muted);
+}
+
+.mood-item.selected .mood-label { color: var(--green); }
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div class="setup-screen" id="setupScreen">
+  <div class="setup-logo">ОТВЫК</div>
+  <div class="setup-sub">Программа силы воли.<br>Ставь цель — держи строй.</div>
+  <div class="setup-label">ЦЕЛЬ (КОЛИЧЕСТВО ДНЕЙ)</div>
+  <input class="setup-input" type="number" id="goalInput" value="90" min="1" max="365">
+  <button class="setup-btn" onclick="startApp()">НАЧАТЬ ПУТЬ →</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CONFETTI -->
+<div class="confetti-container" id="confetti"></div>
+
+<!-- HEADER -->
+<div class="header" id="mainHeader" style="display:none">
+  <div class="logo">ОТВЫК</div>
+  <div class="streak-badge" id="streakBadge">🔥 <span id="streakNum">0</span></div>
+</div>
+
+<!-- SCREENS -->
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="screenHome">
+  <!-- Today -->
+  <div class="today-status" id="todayStatus">
+    <div class="today-date" id="todayDate"></div>
+    <div class="today-label" id="todayLabel">ДЕНЬ <span id="todayDayNum">1</span></div>
+    <div class="today-sub" id="todaySub">Держись — ты можешь!</div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="action-row">
+    <button class="btn btn-fail" onclick="showFailModal()">
+      <span class="btn-icon">✗</span>
+      <span>ПРОВАЛ</span>
+    </button>
+    <button class="btn btn-sos" onclick="showSOSModal()">
+      <span class="btn-icon">🆘</span>
+      <span>SOS</span>
+    </button>
+    <button class="btn btn-success" onclick="showSuccessModal()">
+      <span class="btn-icon">✓</span>
+      <span>УСПЕХ</span>
+    </button>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <div class="progress-label">ПРОГРЕСС</div>
+      <div class="progress-count" id="progressCount">0/<span id="goalDisplay">90</span></div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted)">
+      <span>0 дней</span>
+      <span id="progressPercent">0%</span>
+      <span id="goalLabel">90 дней</span>
+    </div>
+    <div class="progress-edit-row">
+      <span style="font-size:12px;color:var(--muted)">Изменить цель:</span>
+      <input class="progress-input" type="number" id="newGoalInput" min="1" max="365">
+      <button class="btn-small" onclick="updateGoal()">СОХРАНИТЬ</button>
+    </div>
+  </div>
+
+  <!-- Mini calendar (last 21 days) -->
+  <div class="card">
+    <div class="card-title">ПОСЛЕДНИЕ 21 ДЕНЬ</div>
+    <div class="weekday-labels">
+      <div class="weekday-label">Пн</div><div class="weekday-label">Вт</div>
+      <div class="weekday-label">Ср</div><div class="weekday-label">Чт</div>
+      <div class="weekday-label">Пт</div><div class="weekday-label">Сб</div>
+      <div class="weekday-label">Вс</div>
+    </div>
+    <div class="calendar-grid" id="miniCal"></div>
+  </div>
+
+  <!-- Quick journal today -->
+  <div class="card" id="journalTodayCard">
+    <div class="card-title">КАК ПРОШЁЛ ДЕНЬ?</div>
+    <div class="mood-grid" id="moodGrid">
+      <div class="mood-item" onclick="selectMood(this,'💪')" data-mood="💪"><span>💪</span><span class="mood-label">СИЛА</span></div>
+      <div class="mood-item" onclick="selectMood(this,'😤')" data-mood="😤"><span>😤</span><span class="mood-label">БОРЬБА</span></div>
+      <div class="mood-item" onclick="selectMood(this,'😌')" data-mood="😌"><span>😌</span><span class="mood-label">СПОКОЙ</span></div>
+      <div class="mood-item" onclick="selectMood(this,'🔥')" data-mood="🔥"><span>🔥</span><span class="mood-label">ЭНЕРГИЯ</span></div>
+      <div class="mood-item" onclick="selectMood(this,'😰')" data-mood="😰"><span>😰</span><span class="mood-label">ТЯЖЕЛО</span></div>
+      <div class="mood-item" onclick="selectMood(this,'😴')" data-mood="😴"><span>😴</span><span class="mood-label">УСТАЛЬ</span></div>
+      <div class="mood-item" onclick="selectMood(this,'🧠')" data-mood="🧠"><span>🧠</span><span class="mood-label">ЯСНОСТЬ</span></div>
+      <div class="mood-item" onclick="selectMood(this,'😊')" data-mood="😊"><span>😊</span><span class="mood-label">РАДОСТЬ</span></div>
+    </div>
+    <textarea class="journal-textarea" id="journalToday" placeholder="Опиши, как прошёл твой день. Какие мысли были? Что помогло держаться?"></textarea>
+    <button class="btn-submit" onclick="saveJournalEntry()">СОХРАНИТЬ ЗАПИСЬ</button>
+  </div>
+</div>
+
+<!-- CALENDAR SCREEN -->
+<div class="screen" id="screenCalendar">
+  <div style="margin-bottom:8px">
+    <div class="months-scroll" id="monthsScroll"></div>
+  </div>
+  <div class="card">
+    <div class="card-title" id="calMonthLabel">АПРЕЛЬ 2026</div>
+    <div class="weekday-labels">
+      <div class="weekday-label">Пн</div><div class="weekday-label">Вт</div>
+      <div class="weekday-label">Ср</div><div class="weekday-label">Чт</div>
+      <div class="weekday-label">Пт</div><div class="weekday-label">Сб</div>
+      <div class="weekday-label">Вс</div>
+    </div>
+    <div class="calendar-grid" id="fullCal"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">РЕДАКТИРОВАТЬ ДЕНЬ</div>
+    <div style="font-size:13px; color:var(--muted); margin-bottom:12px">Нажми на любой день в календаре чтобы изменить его статус</div>
+    <div id="editDayInfo" style="font-size:14px; color:var(--text); margin-bottom:12px"></div>
+    <div class="edit-day-grid" id="editDayBtns" style="display:none">
+      <button class="edit-btn" style="border-color:var(--green);color:var(--green);background:var(--green-dim)" onclick="setDayStatus('success')">✓ СПРАВИЛСЯ</button>
+      <button class="edit-btn" style="border-color:var(--red);color:var(--red);background:var(--red-dim)" onclick="setDayStatus('fail')">✗ ПРОВАЛ</button>
+      <button class="edit-btn" style="border-color:var(--border);color:var(--muted);background:var(--surface)" onclick="setDayStatus('none')" style="grid-column:span 2">УБРАТЬ СТАТУС</button>
+      <div></div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS SCREEN -->
+<div class="screen" id="screenStats">
+  <div class="stats-grid">
+    <div class="stat-card stat-success">
+      <div class="stat-number" id="statSuccess">0</div>
+      <div class="stat-label">дней выдержал</div>
+    </div>
+    <div class="stat-card stat-fail">
+      <div class="stat-number" id="statFail">0</div>
+      <div class="stat-label">дней провалил</div>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--gold)" id="statStreak">0</div>
+      <div class="stat-label">текущая серия</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color:var(--blue)" id="statBestStreak">0</div>
+      <div class="stat-label">лучшая серия</div>
+    </div>
+  </div>
+  <div class="progress-section">
+    <div class="progress-header">
+      <div class="progress-label">К ЦЕЛИ</div>
+      <div class="progress-count"><span id="statProgress">0</span>/<span id="statGoal">90</span></div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="statsBar" style="width:0%"></div>
+    </div>
+    <div style="text-align:center; font-size:22px; font-family:'Unbounded',sans-serif; margin-top:12px; color:var(--gold)" id="statPercent">0%</div>
+    <div style="text-align:center; font-size:12px; color:var(--muted); margin-top:4px">до цели осталось <span id="statRemain">90</span> дн.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">ДОСТИЖЕНИЯ 🏆</div>
+    <div id="achievementsList"></div>
+  </div>
+</div>
+
+<!-- JOURNAL SCREEN -->
+<div class="screen" id="screenJournal">
+  <div class="card">
+    <div class="card-title">МОЙ ДНЕВНИК</div>
+    <div class="journal-list" id="journalList">
+      <div class="empty-state">
+        <div class="empty-state-icon">📖</div>
+        <div class="empty-state-text">Пока записей нет.<br>После успешного дня напиши, как прошло!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottomNav" style="display:none">
+  <div class="bottom-nav-item active" onclick="switchTab('home',this)">
+    <div>🏠</div><span class="bottom-nav-label">ГЛАВНАЯ</span>
+  </div>
+  <div class="bottom-nav-item" onclick="switchTab('calendar',this)">
+    <div>📅</div><span class="bottom-nav-label">КАЛЕНДАРЬ</span>
+  </div>
+  <div class="bottom-nav-item" onclick="switchTab('stats',this)">
+    <div>📊</div><span class="bottom-nav-label">СТАТИСТИКА</span>
+  </div>
+  <div class="bottom-nav-item" onclick="switchTab('journal',this)">
+    <div>📖</div><span class="bottom-nav-label">ДНЕВНИК</span>
+  </div>
+</div>
+
+<!-- MODALS -->
+<!-- SOS Modal -->
+<div class="modal-overlay" id="sosModal">
+  <div class="modal">
+    <div class="modal-emoji">🧠</div>
+    <div class="modal-title" id="sosTitle">СТОП. ПОДОЖДИ.</div>
+    <div class="modal-text" id="sosText">Загрузка мотивации...</div>
+    <button class="modal-btn purple" onclick="closeModal('sosModal')">Я ДЕРЖУСЬ 💪</button>
+    <div style="margin-top:10px">
+      <button style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer" onclick="nextSOSMessage()">Ещё мотивацию →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal">
+    <div class="modal-emoji">🎉</div>
+    <div class="modal-title" id="successTitle">МОЛОДЕЦ!</div>
+    <div class="modal-text" id="successText"></div>
+    <button class="modal-btn" onclick="confirmSuccess()">ЗАСЧИТАТЬ ДЕНЬ ✓</button>
+  </div>
+</div>
+
+<!-- Fail Modal -->
+<div class="modal-overlay" id="failModal">
+  <div class="modal">
+    <div class="modal-emoji">😔</div>
+    <div class="modal-title" id="failTitle">ПРОВАЛ...</div>
+    <div class="modal-text" id="failText"></div>
+    <button class="modal-btn red" onclick="confirmFail()">ПРИНЯТЬ И ДВИГАТЬСЯ ДАЛЬШЕ</button>
+  </div>
+</div>
+
+<script>
+// ============================
+// STATE
+// ============================
+let state = {
+  goal: 90,
+  startDate: null,
+  days: {}, // { "2026-04-05": "success" | "fail" }
+  journal: [], // [{ date, status, mood, text }]
+  selectedEditDate: null,
+  selectedMood: null,
+  currentViewMonth: null
+};
+
+const MONTHS_RU = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONTHS_RU_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+
+// ============================
+// SOS MESSAGES (100+)
+// ============================
+const SOS_MESSAGES = [
+  { title: "ДЕНЬГИ НЕ СПЯТ", text: "Знаешь, сколько денег ты сэкономишь? Каждый день без этого — это реальные деньги в кармане. Сложи их за месяц. За год. Ты становишься богаче прямо сейчас." },
+  { title: "ТВОЙ МОЗГ ВОССТАНАВЛИВАЕТСЯ", text: "Учёные доказали: воздержание буквально перестраивает нейронные связи. Твой префронтальный кортекс становится сильнее. Буквально. Каждый день." },
+  { title: "СЛАБЫЕ СДАЮТСЯ. ТЫ НЕТ.", text: "95% людей даже не пробуют. Ты уже в топ 5%. Докажи себе, что ты не как все." },
+  { title: "ЭТОТ МОМЕНТ ПРОЙДЁТ", text: "Желание длится максимум 20 минут. Просто пережи эти 20 минут. Потом будет легче. Всегда легче." },
+  { title: "БУДУЩИЙ ТЫ", text: "Представь себя через 90 дней. Сильнее. Увереннее. Смотришь в зеркало с гордостью. Этот человек принял правильное решение СЕЙЧАС." },
+  { title: "ТЕСТОСТЕРОН РАСТЁТ", text: "Учёные из MIT доказали: после 7 дней воздержания уровень тестостерона вырастает на 45%. Ты буквально качаешь гормоны силы прямо сейчас." },
+  { title: "МИЛЛИОНЕРЫ ДЕРЖАТСЯ", text: "Илон Маск. Уоррен Баффет. Билл Гейтс. Все они умеют контролировать свои импульсы. Это не случайность — это основа успеха." },
+  { title: "ДОФАМИН ПЕРЕЗАГРУЖАЕТСЯ", text: "Твой мозг сейчас сбрасывает зависимость и учится получать удовольствие от реальных достижений. Это процесс. Не останавливай его." },
+  { title: "УВАЖЕНИЕ К СЕБЕ", text: "Каждый раз, когда ты держишься — ты голосуешь за человека, которым хочешь стать. Каждый раз, когда сдаёшься — ты голосуешь против." },
+  { title: "ЭНЕРГИЯ ВОЗВРАЩАЕТСЯ", text: "Через 2-3 недели воздержания у большинства людей энергия увеличивается в 2 раза. Ты уже чувствуешь? Это только начало." },
+  { title: "ТВОИ ПРЕДКИ БЫЛИ ВОИНАМИ", text: "Люди тысячи лет жили без слабостей. В твоей крови — сила охотников, воинов, выживших. Вспомни об этом." },
+  { title: "МЕДИТАЦИЯ В ДЕЙСТВИИ", text: "Наблюдать за желанием и НЕ поддаваться — это высшая форма медитации. Ты тренируешь разум прямо сейчас." },
+  { title: "КАЖДАЯ ПОБЕДА СЧИТАЕТСЯ", text: "Мозг фиксирует каждую маленькую победу. Нейронные пути укрепляются. Следующий раз будет немного легче. Обещаю." },
+  { title: "ЦЕНА СЛАБОСТИ", text: "Посчитай: один момент слабости стоит тебе дней прогресса, денег, самоуважения. Это слишком высокая цена." },
+  { title: "ТЫ СТРОИШЬ ХАРАКТЕР", text: "Характер — это то, что делаешь, когда никто не смотрит. Ты сейчас строишь его. Кирпич за кирпичом." },
+  { title: "ХОЛОДНЫЙ ДУШ", text: "Прямо сейчас: встань, умойся холодной водой, выйди на улицу или сделай 20 отжиманий. Сбрось энергию физически." },
+  { title: "СПИСОК ПОТЕРЬ", text: "Вспомни всё, что ты уже потерял из-за этого. Время. Деньги. Отношения. Уважение к себе. Хочешь добавить в список?" },
+  { title: "ВСЕ ЧЕМПИОНЫ ЧЕРЕЗ ЭТО ПРОШЛИ", text: "Дэвид Гоггинс. Конор МакГрегор. Каждый великий спортсмен знает: в момент слабости рождается чемпион или неудачник. Выбирай." },
+  { title: "ИНВЕСТИЦИЯ В МОЗГ", text: "Каждый день воздержания — это инвестиция в мозг с доходностью 100%. Концентрация, память, решения — всё улучшается." },
+  { title: "ПРАВИЛО 24 ЧАСОВ", text: "Не думай о 90 днях. Думай только об этих 24 часах. Можешь ли ты продержаться 24 часа? Конечно можешь." },
+  { title: "ФИЗИЧЕСКИЕ ИЗМЕНЕНИЯ", text: "Кожа улучшается. Глаза становятся ярче. Осанка выпрямляется. Голос становится увереннее. Всё это уже происходит с тобой." },
+  { title: "ЗАПАС ВОЛИ", text: "Сила воли — это мышца. Сейчас ты её качаешь. Этот момент — твоя тренировка. Не пропускай её." },
+  { title: "ПОСМОТРИ НА ЧИСЛО ДНЕЙ", text: "Ты уже прошёл столько дней. Неужели ты хочешь выбросить весь этот прогресс за один момент слабости?" },
+  { title: "УВЕРЕННОСТЬ РАСТЁТ", text: "Когда ты держишь слово данное самому себе, рождается настоящая уверенность. Не та показная — настоящая, глубокая." },
+  { title: "ТВОИ ОТНОШЕНИЯ УЛУЧШАТСЯ", text: "Люди с самоконтролем строят лучшие отношения. Они надёжнее. Интереснее. Привлекательнее. Инвестируй в себя." },
+  { title: "НЕМНОГО ЗЛОСТИ — ЭТО ОК", text: "Злись! Используй эту энергию. Выйди. Побегай. Покричи. Но не сдавайся." },
+  { title: "МОЗГ ТЕБЯ ОБМАНЫВАЕТ", text: "Это не ты хочешь. Это зависимость говорит голосом твоего мозга. Ты — не зависимость. Ты сильнее её." },
+  { title: "ЧЕРЕЗ 10 ЛЕТ", text: "Через 10 лет ты будешь смотреть на этот момент. Гордостью или сожалением — зависит только от тебя." },
+  { title: "ОДИН ПРОЦЕНТ ЛУЧШЕ", text: "Каждый день ты становишься на 1% лучше. После 90 дней ты станешь в 2,4 раза лучше. Математика силы." },
+  { title: "СЕРОТОНИН НОРМАЛИЗУЕТСЯ", text: "Твои рецепторы счастья сейчас восстанавливаются. Скоро обычные вещи снова будут доставлять радость. Не останавливайся." },
+  { title: "ДВА ВОЛКА", text: "В тебе два волка. Один слабый, один сильный. Побеждает тот, которого ты кормишь. Сейчас ты кормишь сильного." },
+  { title: "СДЕЛАЙ ЧТО-ТО ПОЛЕЗНОЕ", text: "Немедленно: позвони кому-то близкому. Прочитай 5 страниц книги. Напиши план на завтра. Переключи мозг." },
+  { title: "ЭТО ТВОЙ МОМЕНТ", text: "Не у всех есть этот момент осознания и борьбы. Это редкий подарок. Используй его правильно." },
+  { title: "КАРЬЕРА ВЫРАСТЕТ", text: "Люди с дисциплиной зарабатывают в среднем на 40% больше. Самоконтроль — это экономический актив." },
+  { title: "ПРАВИЛО СПЕЦНАЗА", text: "Когда спецназовцу тяжело — он делает следующий маленький шаг. Не думает о финише. Просто следующий шаг. Сделай его." },
+  { title: "УДАЧА ЛЮБИТ ДИСЦИПЛИНУ", text: "Удача — это когда подготовка встречает возможность. Ты сейчас готовишься. Жди свою возможность." },
+  { title: "ЗДОРОВЬЕ — ЭТО БОГАТСТВО", text: "Один час в больнице стоит дороже месяца самоконтроля. Ты сейчас инвестируешь в своё здоровье." },
+  { title: "ДЕРЖИСЬ ЕЩЁ 5 МИНУТ", text: "Не думай о вечности. Просто 5 минут. Потом ещё 5. Это всё, что от тебя требуется прямо сейчас." },
+  { title: "ТВОИ ДЕТИ СМОТРЯТ", text: "Каким человеком ты хочешь быть для тех, кто тебя любит? Начни строить этого человека прямо сейчас." },
+  { title: "НЕЙРОПЛАСТИЧНОСТЬ", text: "Твой мозг меняется физически с каждым правильным решением. Ты буквально перестраиваешь нейроны силы воли." },
+  { title: "НАСТОЯЩАЯ СВОБОДА", text: "Свобода — это не делать что хочешь. Свобода — это не делать то, что ты не хочешь делать." },
+  { title: "ЯПОНСКИЙ ПРИНЦИП КАЙДЗЕН", text: "Маленькое улучшение каждый день. Не великий подвиг. Просто сегодня. Просто этот момент. Кайдзен." },
+  { title: "ЧТО ТЕБЯ УБИВАЕТ — ДЕЛАЕТ СИЛЬНЕЕ", text: "Каждое преодоление этого момента укрепляет тебя. Не фигурально — буквально. Мозг, гормоны, характер." },
+  { title: "ПРОФИ VS ЛЮБИТЕЛЬ", text: "Любитель работает когда хочется. Профессионал работает даже когда не хочется. Кем ты хочешь быть?" },
+  { title: "УРАВНОВЕШЕННОСТЬ", text: "Буря в голове — это нормально. Океан может штормить снаружи, но его глубины всегда спокойны. Иди вглубь." },
+  { title: "ПРИНЦИП СТОИКОВ", text: "Марк Аврелий писал: 'Ты имеешь власть над своим разумом, а не над внешними событиями.' Используй эту власть." },
+  { title: "ПРО ДЕНЬГИ", text: "В среднем это стоит тысячи в год. Умножь на 10 лет. Это новая машина. Это путешествие. Это инвестиции." },
+  { title: "СПОРТ СЕЙЧАС", text: "Немедленно: 50 приседаний или 30 отжиманий. Физическая нагрузка блокирует тягу на нейрохимическом уровне. Научно доказано." },
+  { title: "ОДИН ДЕНЬ — ВСЯ ЖИЗНЬ", text: "Как ты делаешь одно — так ты делаешь всё. Этот маленький выбор определяет весь твой характер." },
+  { title: "ЛЮДИ СМОТРЯТ НА ТЕБЯ", text: "Ты даже не знаешь, кто следит за твоим примером. Друг. Младший брат. Коллега. Будь примером." },
+  { title: "ЗЕРКАЛО ЧЕРЕЗ МЕСЯЦ", text: "Посмотри в зеркало. Теперь представь себя через 30 дней после правильного выбора сегодня. Разница огромна." },
+  { title: "КАЧЕСТВО СНА", text: "Воздержание улучшает REM-сон. Твой мозг лучше отдыхает, лучше обрабатывает информацию. Ты умнеешь буквально." },
+  { title: "НЕ ПРЕДАВАЙ СЕБЯ", text: "Есть одно предательство хуже всех — предательство самого себя. Ты дал себе обещание. Держи его." },
+  { title: "ПРИНЦИП 1%", text: "Быть лучше на 1% каждый день. Через год ты будешь лучше в 37 раз. Это не мотивашка — это математика." },
+  { title: "ТВОЯ ИСТОРИЯ", text: "Однажды ты будешь рассказывать эту историю. Сделай её историей победы, а не поражения." },
+  { title: "КОРТИЗОЛ ПАДАЕТ", text: "Долгосрочное воздержание снижает кортизол — гормон стресса. Ты буквально становишься спокойнее и счастливее." },
+  { title: "ПРИНЦИП ИКИГАЙ", text: "Японская философия: делай то, что делает тебя лучше. Этот выбор — твой икигай прямо сейчас." },
+  { title: "РЕАЛЬНАЯ СИЛА", text: "Поднять штангу может любой. Удержать разум — могут единицы. Ты тренируешь редкий вид силы." },
+  { title: "ЗАПИШИ СВОИ МЫСЛИ", text: "Возьми телефон и запиши, что чувствуешь прямо сейчас. Это переключает мозг с эмоции на анализ." },
+  { title: "ПОЗВОНИ ДРУГУ", text: "Немедленно напиши или позвони кому-то. Социальная связь — лучший антидот от тяги." },
+  { title: "ТВОЙ ЧАС", text: "Пройди час. Просто час. Прогулка, книга, музыка. После часа тяга обычно исчезает. Один час — ты можешь." },
+  { title: "МУДРОСТЬ БУДДЫ", text: "Желание — источник страдания. Наблюдай за ним как за облаком. Оно пришло — оно уйдёт." },
+  { title: "ИНВЕСТИЦИЯ В РАЗУМ", text: "Читай. Учись. Смотри документалку. Твой мозг сейчас заряжен — дай ему правильный контент." },
+  { title: "ТВОИ ПРЕДКИ ГОРДЯТСЯ", text: "Где-то в цепочке твоих предков были люди, которые выжили в невозможных условиях. Их кровь в тебе." },
+  { title: "ВЫБОР ОПРЕДЕЛЯЕТ СУДЬБУ", text: "Не большие решения, а маленькие ежедневные выборы строят судьбу. Этот выбор важен." },
+  { title: "МУЗЫКА", text: "Включи мощную музыку прямо сейчас. Гимн. Марш. То, что даёт тебе силу. Музыка меняет химию мозга." },
+  { title: "СРАВНИ С ТЕМИ КТО СДАЛСЯ", text: "Подумай о людях, которые сдались. Где они сейчас? Ты не хочешь быть там." },
+  { title: "ПРАВИЛО НАВИГАТОРА", text: "Корабль не идёт прямо — он постоянно корректирует курс. Ты сейчас корректируешь. Это нормально." },
+  { title: "ТЕЛО — ХРАМ", text: "У тебя одно тело на всю жизнь. Каждое правильное решение — это уважение к этому храму." },
+  { title: "ВРЕМЯ ЛЕТИТ", text: "Через 90 дней ты оглянешься и скажешь: как быстро прошло. Не теряй эти дни на слабость." },
+  { title: "СМЕХ ПОМОГАЕТ", text: "Включи любимую комедию. Смех снижает кортизол и отвлекает мозг от тяги. Научно." },
+  { title: "ПСИХОЛОГИЯ ПОБЕДИТЕЛЕЙ", text: "Победители не спрашивают 'хочу ли я'. Они спрашивают 'нужно ли это для моей цели'. Нужно ли тебе это?" },
+  { title: "ПИТАНИЕ И СИЛА", text: "Выпей стакан воды. Съешь что-то белковое. Тяга часто маскируется под голод или обезвоживание." },
+  { title: "СМЕНИ МЕСТО", text: "Встань и физически перейди в другую комнату. Смена обстановки буквально меняет работу мозга." },
+  { title: "ДЫХАНИЕ 4-7-8", text: "Вдох 4 секунды. Задержка 7 секунд. Выдох 8 секунд. Повтори 3 раза. Это активирует парасимпатику." },
+  { title: "ТВОЯ ЦЕННОСТЬ", text: "Ты — больше, чем твои слабости. Ты — сумма своих решений. Сделай правильное решение сейчас." },
+  { title: "МАРАФОНЕЦ ДУМАЕТ", text: "Марафонец на 35-м километре не думает о финише. Он думает о следующем шаге. Сделай следующий шаг." },
+  { title: "ДОВЕРИЕ К СЕБЕ", text: "Каждый раз, когда держишься, ты становишься более надёжным для самого себя. Это бесценно." },
+  { title: "СПИСОК ПРИЧИН", text: "Открой заметки и напиши 5 причин, зачем ты это делаешь. Прочитай их вслух. Медленно." },
+  { title: "ГОРДОСТЬ — ЛУЧШАЯ ВАЛЮТА", text: "Деньги можно заработать снова. Самоуважение зарабатывается только через правильные решения." },
+  { title: "ПРИРОДА ЗОВЁТ", text: "Выйди на улицу прямо сейчас. 10 минут на воздухе снижают тягу на 40%. Реальные исследования." },
+  { title: "ЧИСТОТА — ЭТО СИЛА", text: "Твой разум сейчас становится чище. Мысли яснее. Фокус острее. Это дорогого стоит." },
+  { title: "УВАЖЕНИЕ ЖЕНЩИН", text: "Женщины интуитивно чувствуют самоконтроль мужчины. Это один из главных факторов привлекательности." },
+  { title: "ЗОНА РОСТА", text: "Дискомфорт — это признак роста. Если сейчас тяжело, значит ты в зоне роста. Это хорошо." },
+  { title: "ПРАВИЛО ГОРЫ", text: "Альпинисты не смотрят на вершину постоянно. Они смотрят на следующий шаг. Твой следующий шаг — это минута." },
+  { title: "НАУЧИСЬ У СТОИКОВ", text: "Эпиктет был рабом, но имел свободный разум. Если он мог — ты тем более можешь." },
+  { title: "ХИМИЯ МОЗГА", text: "Каждое преодоление выброс BDNF — нейромедиатора роста мозга. Ты буквально растишь новые нейроны силы." },
+  { title: "ВИЗУАЛИЗАЦИЯ", text: "Закрой глаза. Представь себя достигшим цели. Какое выражение лица? Как чувствует тело? Удержи это образ." },
+  { title: "ПРАВИЛО 2 МИНУТ", text: "Просто продержись ещё 2 минуты. Потом ещё 2. И ещё. Это всё, что требуется — 2 минуты за раз." },
+  { title: "ГОРМОН РОСТА", text: "Воздержание увеличивает выброс гормона роста до 5 раз. Буквально: ты растёшь. Мышцы, мозг, здоровье." },
+  { title: "ДИСЦИПЛИНА — СВОБОДА", text: "Джоко Уиллинк, ветеран морского спецназа: 'Дисциплина равна свободе.' Чем больше контроля — тем больше свободы." },
+  { title: "ЛУЧШИЙ ДЕНЬ", text: "Ты можешь сделать сегодня лучшим днём. Или худшим. Этот выбор — сейчас — определит это." },
+  { title: "НЕЙРОНЫ ВМЕСТЕ ГОРЯТ", text: "Нейроны, которые активируются вместе — связываются вместе. Каждый отказ укрепляет цепь воли." },
+  { title: "ТВОЙ ВОЗРАСТ НЕ ВАЖЕН", text: "Неважно сколько тебе лет. Мозг меняется в любом возрасте. Нейропластичность — это навсегда." },
+  { title: "ПРОЧИТАЙ ЧТО-ТО", text: "Открой книгу, статью, что угодно полезное. 10 минут чтения полностью переключают мозг с тяги." },
+  { title: "ОДИН ЧАС СНА БОЛЬШЕ", text: "Ляг спать на час раньше. Усталость усиливает тягу. Сон — лучшее оружие против слабости." },
+  { title: "МАЛЕНЬКИЙ ПРАЗДНИК", text: "Пообещай себе награду за этот выбор. Вкусная еда. Фильм. Что-то приятное. Ты заслуживаешь." },
+  { title: "ОДИН ВОПРОС", text: "Задай себе один вопрос: буду ли я гордиться этим решением завтра утром?" },
+  { title: "ПРАВИЛО СИДДХАРТХА", text: "Будда оставил дворец. Ты можешь оставить одно желание. Это не жертва — это освобождение." },
+  { title: "ГЛУБОКОЕ ДЫХАНИЕ", text: "Сделай 10 глубоких вдохов прямо сейчас. Каждый выдох — это выдох слабости. Буквально почувствуй это." },
+  { title: "ПОСМОТРИ НА ЗВЁЗДЫ", text: "Ты — маленькая точка во вселенной. Твоя слабость — ещё меньше. Но твоя воля — она реальна и сильна." },
+  { title: "ПРИНЦИП АТОМНЫХ ПРИВЫЧЕК", text: "Джеймс Клир: маленькие привычки создают большие жизни. Этот маленький выбор — часть большой жизни." },
+  { title: "ТЫ ПИСАЛ В ДНЕВНИК", text: "Вспомни что ты писал. Вспомни зачем ты начал. Эти слова — твоя истина. Держись её." },
+  { title: "ХОЛОД ПОМОГАЕТ", text: "Умойся ледяной водой или возьми холодный душ. Это шокирует нервную систему и сбрасывает тягу." },
+  { title: "РАЗГОВОР С СОБОЙ", text: "Скажи вслух: 'Я сильнее этого желания. Я выбираю себя.' Вслух. Серьёзно — попробуй." },
+  { title: "МИР НУЖДАЕТСЯ В ТЕБЕ СИЛЬНОМ", text: "Где-то есть люди, которым нужен сильный ты. Твоя семья. Друзья. Дело, которое ты создашь." },
+  { title: "МАЛЕНЬКАЯ ПОБЕДА СЕГОДНЯ", text: "Сегодняшняя победа — это завтрашняя уверенность. Каждый отказ — это вклад в счёт силы воли." }
+];
+
+const SUCCESS_MESSAGES = [
+  { emoji: "🔥", title: "ОГОНЬ! СЕГОДНЯ ТЫ НЕПОБЕДИМ!", text: "Ещё один день в копилку. Ты знаешь что делаешь — и это видно." },
+  { emoji: "⚡", title: "РАЗРЯД СИЛЫ!", text: "Мозг получил дозу победы. Завтра будет чуть легче. Всегда так." },
+  { emoji: "🏆", title: "ЧЕМПИОН СУТОК!", text: "Маленькая победа — часть великого пути. Ты идёшь." },
+  { emoji: "💎", title: "АЛМАЗ ШЛИФУЕТСЯ!", text: "Характер куётся в такие дни. Ты становишься твёрже." },
+  { emoji: "🚀", title: "ВЗЛЁТ!", text: "День в плюс. Серия продолжается. Не останавливайся." },
+  { emoji: "🧠", title: "МОЗГ ГОВОРИТ СПАСИБО!", text: "Нейроны восстанавливаются. Дофамин нормализуется. Продолжай." },
+  { emoji: "💪", title: "СИЛА — ЭТО ТЫ!", text: "Доказал себе ещё раз. Этого не отнять." },
+  { emoji: "🌟", title: "ЗВЁЗДНЫЙ ДЕНЬ!", text: "Такой день — кирпич в стену твоего будущего." },
+  { emoji: "🎯", title: "В ЦЕЛЬ!", text: "Фокус не потерян. Цель ближе на один день." },
+  { emoji: "👑", title: "КОРОНА ДЕРЖИТСЯ!", text: "Королей делают не короны, а решения. Ты сделал правильное." }
+];
+
+const FAIL_MESSAGES = [
+  { emoji: "😤", title: "ПОРА ЗЛИТЬСЯ НА СЕБЯ", text: "Это больно. Хорошо. Боль — учитель. Используй её, чтобы не повторить." },
+  { emoji: "⚔️", title: "ПРОИГРАЛ БИТВУ. НЕ ВОЙНУ.", text: "Один день — ничто. Встань. Начни снова прямо сейчас." },
+  { emoji: "🔄", title: "СБРОС. НАЧИНАЕМ.", text: "Каждый великий человек падал. Величие в том, чтобы встать." },
+  { emoji: "📉", title: "ЭТО БЫЛО СЛАБО", text: "Назови вещи своими именами. Ты подвёл себя. И что теперь? Исправляй." },
+  { emoji: "💔", title: "СЕБЯ ПОДВЁЛ", text: "Самое горькое предательство — предательство себя. Помни это ощущение. Оно защитит завтра." },
+  { emoji: "🧱", title: "ОДИН КИРПИЧ УПАЛ", text: "Стена ещё стоит. Подними кирпич и положи на место. Немедленно." },
+  { emoji: "😑", title: "СЕРЬЁЗНО? ЕЩЁ РАЗ?", text: "Сколько раз? Хватит. Завтра — другой день. Другой человек. Начни быть им." },
+  { emoji: "🔥", title: "СОЖГИ ЭТО В ПАМЯТИ", text: "Запомни это чувство. Стыд, разочарование. Это твой щит от следующего раза." }
+];
+
+let sosMessageIndex = Math.floor(Math.random() * SOS_MESSAGES.length);
+
+// ============================
+// STORAGE
+// ============================
+function saveState() {
+  localStorage.setItem('otвык_state', JSON.stringify(state));
+}
+
+function loadState() {
+  const saved = localStorage.getItem('otвык_state');
+  if (saved) {
+    state = { ...state, ...JSON.parse(saved) };
+    return true;
+  }
+  return false;
+}
+
+// ============================
+// INIT
+// ============================
+function startApp() {
+  const goalVal = parseInt(document.getElementById('goalInput').value) || 90;
+  state.goal = goalVal;
+  state.startDate = todayKey();
+  saveState();
+  initApp();
+}
+
+function initApp() {
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('mainHeader').style.display = 'flex';
+  document.getElementById('bottomNav').style.display = 'flex';
+  
+  // Set default new goal input
+  document.getElementById('newGoalInput').value = state.goal;
+  
+  state.currentViewMonth = new Date();
+  
+  updateUI();
+  renderMiniCal();
+  renderCalendarScreen();
+  renderStats();
+  renderJournal();
+  buildMonthsScroll();
+  checkDailyReset();
+}
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function formatDateRu(key) {
+  const [y,m,d] = key.split('-');
+  return `${parseInt(d)} ${MONTHS_RU_GEN[parseInt(m)-1]} ${y}`;
+}
+
+function getDayNumber() {
+  if (!state.startDate) return 1;
+  const start = new Date(state.startDate);
+  const today = new Date();
+  const diff = Math.floor((today - start) / (1000*60*60*24));
+  return diff + 1;
+}
+
+function getSuccessCount() {
+  return Object.values(state.days).filter(v => v === 'success').length;
+}
+
+function getFailCount() {
+  return Object.values(state.days).filter(v => v === 'fail').length;
+}
+
+function getCurrentStreak() {
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = dateToKey(d);
+    if (state.days[key] === 'success') streak++;
+    else if (state.days[key] === 'fail') break;
+    else if (i > 0) break;
+  }
+  return streak;
+}
+
+function getBestStreak() {
+  const keys = Object.keys(state.days).sort();
+  let best = 0, current = 0;
+  for (const key of keys) {
+    if (state.days[key] === 'success') { current++; best = Math.max(best, current); }
+    else { current = 0; }
+  }
+  return best;
+}
+
+function dateToKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+// ============================
+// UPDATE UI
+// ============================
+function updateUI() {
+  const today = todayKey();
+  const dayNum = getDayNumber();
+  const successCount = getSuccessCount();
+  const streak = getCurrentStreak();
+  
+  // Header
+  document.getElementById('streakNum').textContent = streak;
+  
+  // Today card
+  const now = new Date();
+  document.getElementById('todayDate').textContent = formatDateRu(today);
+  document.getElementById('todayDayNum').textContent = dayNum;
+  
+  const todayStatus = state.days[today];
+  const todayCard = document.getElementById('todayStatus');
+  if (todayStatus === 'success') {
+    todayCard.style.borderColor = 'var(--green)';
+    document.getElementById('todaySub').textContent = '✅ Сегодня ты справился!';
+    document.getElementById('todaySub').style.color = 'var(--green)';
+  } else if (todayStatus === 'fail') {
+    todayCard.style.borderColor = 'var(--red)';
+    document.getElementById('todaySub').textContent = '❌ Сегодня был провал';
+    document.getElementById('todaySub').style.color = 'var(--red)';
+  } else {
+    todayCard.style.borderColor = 'var(--border)';
+    document.getElementById('todaySub').textContent = 'Держись — ты можешь!';
+    document.getElementById('todaySub').style.color = 'var(--muted)';
+  }
+  
+  // Progress
+  const pct = Math.min(100, Math.round((successCount / state.goal) * 100));
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressCount').innerHTML = successCount + '/<span id="goalDisplay">' + state.goal + '</span>';
+  document.getElementById('progressPercent').textContent = pct + '%';
+  document.getElementById('goalLabel').textContent = state.goal + ' дней';
+  document.getElementById('newGoalInput').value = state.goal;
+}
+
+// ============================
+// MINI CALENDAR (21 days)
+// ============================
+function renderMiniCal() {
+  const grid = document.getElementById('miniCal');
+  grid.innerHTML = '';
+  const today = new Date();
+  
+  // Start from Monday of 3 weeks ago
+  const startDay = new Date(today);
+  startDay.setDate(startDay.getDate() - 20);
+  // adjust to Monday
+  let dow = startDay.getDay();
+  if (dow === 0) dow = 7;
+  startDay.setDate(startDay.getDate() - (dow - 1));
+  
+  for (let i = 0; i < 21; i++) {
+    const d = new Date(startDay);
+    d.setDate(d.getDate() + i);
+    const key = dateToKey(d);
+    const isToday = key === dateToKey(today);
+    const isFuture = d > today;
+    const status = state.days[key];
+    
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    el.textContent = d.getDate();
+    
+    if (isFuture) el.classList.add('future');
+    else if (isToday) el.classList.add('today');
+    if (status === 'success') el.classList.add('success');
+    if (status === 'fail') el.classList.add('fail');
+    
+    grid.appendChild(el);
+  }
+}
+
+// ============================
+// FULL CALENDAR
+// ============================
+function buildMonthsScroll() {
+  const scroll = document.getElementById('monthsScroll');
+  scroll.innerHTML = '';
+  const now = new Date();
+  const start = state.startDate ? new Date(state.startDate) : new Date();
+  
+  for (let i = 0; i <= 3; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const chip = document.createElement('div');
+    chip.className = 'month-chip' + (i === 0 ? ' active' : '');
+    chip.textContent = MONTHS_RU[d.getMonth()] + ' ' + d.getFullYear();
+    chip.onclick = () => {
+      document.querySelectorAll('.month-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      state.currentViewMonth = d;
+      renderCalendarScreen();
+    };
+    scroll.appendChild(chip);
+  }
+}
+
+function renderCalendarScreen() {
+  const d = state.currentViewMonth || new Date();
+  const year = d.getFullYear();
+  const month = d.getMonth();
+  
+  document.getElementById('calMonthLabel').textContent = MONTHS_RU[month].toUpperCase() + ' ' + year;
+  
+  const grid = document.getElementById('fullCal');
+  grid.innerHTML = '';
+  
+  const firstDay = new Date(year, month, 1);
+  let startDow = firstDay.getDay();
+  if (startDow === 0) startDow = 7;
+  
+  // Empty cells
+  for (let i = 1; i < startDow; i++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day future';
+    grid.appendChild(el);
+  }
+  
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+  
+  for (let day = 1; day <= daysInMonth; day++) {
+    const thisDate = new Date(year, month, day);
+    const key = dateToKey(thisDate);
+    const isToday = key === dateToKey(today);
+    const isFuture = thisDate > today;
+    const status = state.days[key];
+    
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    el.textContent = day;
+    
+    if (isFuture) el.classList.add('future');
+    else if (isToday) el.classList.add('today');
+    if (status === 'success') el.classList.add('success');
+    if (status === 'fail') el.classList.add('fail');
+    
+    if (!isFuture) {
+      el.onclick = () => selectCalDay(key, el);
+    }
+    
+    grid.appendChild(el);
+  }
+}
+
+let selectedCalKey = null;
+function selectCalDay(key, el) {
+  selectedCalKey = key;
+  state.selectedEditDate = key;
+  
+  document.getElementById('editDayInfo').textContent = `Выбран: ${formatDateRu(key)} — ${state.days[key] === 'success' ? '✅ Успех' : state.days[key] === 'fail' ? '❌ Провал' : '⬜ Без статуса'}`;
+  document.getElementById('editDayBtns').style.display = 'grid';
+}
+
+function setDayStatus(status) {
+  if (!selectedCalKey) return;
+  if (status === 'none') delete state.days[selectedCalKey];
+  else state.days[selectedCalKey] = status;
+  saveState();
+  renderCalendarScreen();
+  renderMiniCal();
+  updateUI();
+  renderStats();
+  document.getElementById('editDayInfo').textContent = `Обновлено: ${formatDateRu(selectedCalKey)}`;
+  document.getElementById('editDayBtns').style.display = 'none';
+  showToast('День обновлён ✓');
+}
+
+// ============================
+// STATS
+// ============================
+function renderStats() {
+  const success = getSuccessCount();
+  const fail = getFailCount();
+  const streak = getCurrentStreak();
+  const best = getBestStreak();
+  const pct = Math.min(100, Math.round((success / state.goal) * 100));
+  const remain = Math.max(0, state.goal - success);
+  
+  document.getElementById('statSuccess').textContent = success;
+  document.getElementById('statFail').textContent = fail;
+  document.getElementById('statStreak').textContent = streak;
+  document.getElementById('statBestStreak').textContent = best;
+  document.getElementById('statProgress').textContent = success;
+  document.getElementById('statGoal').textContent = state.goal;
+  document.getElementById('statsBar').style.width = pct + '%';
+  document.getElementById('statPercent').textContent = pct + '%';
+  document.getElementById('statRemain').textContent = remain;
+  
+  // Achievements
+  const ach = document.getElementById('achievementsList');
+  const achievements = [
+    { icon: '🌱', name: 'Первый шаг', desc: '1 день успеха', earned: success >= 1 },
+    { icon: '🔥', name: 'Неделя силы', desc: '7 дней подряд', earned: streak >= 7 || best >= 7 },
+    { icon: '💪', name: 'Две недели', desc: '14 дней успеха', earned: success >= 14 },
+    { icon: '🏅', name: 'Месяц воли', desc: '30 дней успеха', earned: success >= 30 },
+    { icon: '💎', name: 'Два месяца', desc: '60 дней успеха', earned: success >= 60 },
+    { icon: '👑', name: 'ЦЕЛЬ ДОСТИГНУТА', desc: `${state.goal} дней`, earned: success >= state.goal },
+  ];
+  
+  ach.innerHTML = achievements.map(a => `
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);opacity:${a.earned ? 1 : 0.3}">
+      <span style="font-size:28px">${a.icon}</span>
+      <div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:12px;color:${a.earned ? 'var(--gold)' : 'var(--muted)'}">${a.name}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">${a.desc}</div>
+      </div>
+      <div style="margin-left:auto;font-size:18px">${a.earned ? '✅' : '🔒'}</div>
+    </div>
+  `).join('');
+}
+
+// ============================
+// JOURNAL
+// ============================
+function renderJournal() {
+  const list = document.getElementById('journalList');
+  if (!state.journal || state.journal.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📖</div><div class="empty-state-text">Пока записей нет.<br>После успешного дня напиши, как прошло!</div></div>`;
+    return;
+  }
+  
+  const sorted = [...state.journal].sort((a,b) => b.date.localeCompare(a.date));
+  list.innerHTML = sorted.map(e => `
+    <div class="journal-entry">
+      <div class="journal-entry-header">
+        <span class="journal-date">${formatDateRu(e.date)}</span>
+        <span class="journal-status">${e.mood || ''} ${e.status === 'success' ? '✅' : '❌'}</span>
+      </div>
+      <div class="journal-text">${e.text || 'Без текста'}</div>
+    </div>
+  `).join('');
+}
+
+let currentMood = null;
+function selectMood(el, mood) {
+  document.querySelectorAll('.mood-item').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+  currentMood = mood;
+}
+
+function saveJournalEntry() {
+  const text = document.getElementById('journalToday').value.trim();
+  if (!text && !currentMood) { showToast('Напиши что-нибудь или выбери настроение'); return; }
+  
+  const today = todayKey();
+  const existing = state.journal.findIndex(e => e.date === today);
+  const entry = {
+    date: today,
+    status: state.days[today] || 'none',
+    mood: currentMood || '',
+    text: text
+  };
+  
+  if (existing >= 0) state.journal[existing] = entry;
+  else state.journal.push(entry);
+  
+  saveState();
+  renderJournal();
+  showToast('Запись сохранена! 📖');
+  document.getElementById('journalToday').value = '';
+  currentMood = null;
+  document.querySelectorAll('.mood-item').forEach(m => m.classList.remove('selected'));
+}
+
+// ============================
+// MODALS
+// ============================
+function showSOSModal() {
+  const msg = SOS_MESSAGES[sosMessageIndex % SOS_MESSAGES.length];
+  document.getElementById('sosTitle').textContent = msg.title;
+  document.getElementById('sosText').textContent = msg.text;
+  document.getElementById('sosModal').classList.add('show');
+}
+
+function nextSOSMessage() {
+  sosMessageIndex = (sosMessageIndex + 1) % SOS_MESSAGES.length;
+  const msg = SOS_MESSAGES[sosMessageIndex];
+  document.getElementById('sosTitle').textContent = msg.title;
+  document.getElementById('sosText').textContent = msg.text;
+}
+
+function showSuccessModal() {
+  const today = todayKey();
+  if (state.days[today] === 'success') {
+    showToast('Ты уже отметил сегодня как успех! 💚');
+    return;
+  }
+  const msg = SUCCESS_MESSAGES[Math.floor(Math.random() * SUCCESS_MESSAGES.length)];
+  document.querySelector('#successModal .modal-emoji').textContent = msg.emoji;
+  document.getElementById('successTitle').textContent = msg.title;
+  document.getElementById('successText').textContent = msg.text;
+  document.getElementById('successModal').classList.add('show');
+}
+
+function showFailModal() {
+  const today = todayKey();
+  if (state.days[today] === 'fail') {
+    showToast('Ты уже отметил сегодня как провал');
+    return;
+  }
+  const msg = FAIL_MESSAGES[Math.floor(Math.random() * FAIL_MESSAGES.length)];
+  document.querySelector('#failModal .modal-emoji').textContent = msg.emoji;
+  document.getElementById('failTitle').textContent = msg.title;
+  document.getElementById('failText').textContent = msg.text;
+  document.getElementById('failModal').classList.add('show');
+}
+
+function confirmSuccess() {
+  const today = todayKey();
+  state.days[today] = 'success';
+  saveState();
+  closeModal('successModal');
+  updateUI();
+  renderMiniCal();
+  renderStats();
+  launchConfetti();
+  showToast('День засчитан! Ты молодец! 🔥');
+}
+
+function confirmFail() {
+  const today = todayKey();
+  state.days[today] = 'fail';
+  saveState();
+  closeModal('failModal');
+  updateUI();
+  renderMiniCal();
+  renderStats();
+  showToast('Отмечено. Завтра будет лучше.');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+// ============================
+// CONFETTI
+// ============================
+function launchConfetti() {
+  const container = document.getElementById('confetti');
+  const colors = ['#39ff8c','#ffd700','#4a9eff','#ff3a5c','#ce90ff'];
+  
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.top = '-20px';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.width = (Math.random() * 10 + 6) + 'px';
+    piece.style.height = (Math.random() * 10 + 6) + 'px';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+    piece.style.animationDelay = Math.random() * 0.5 + 's';
+    container.appendChild(piece);
+    setTimeout(() => piece.remove(), 4000);
+  }
+}
+
+// ============================
+// GOAL UPDATE
+// ============================
+function updateGoal() {
+  const val = parseInt(document.getElementById('newGoalInput').value);
+  if (!val || val < 1) return;
+  state.goal = val;
+  saveState();
+  updateUI();
+  renderStats();
+  showToast('Цель обновлена: ' + val + ' дней');
+}
+
+// ============================
+// TABS
+// ============================
+function switchTab(tab, el) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.bottom-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+  el.classList.add('active');
+  
+  if (tab === 'stats') renderStats();
+  if (tab === 'calendar') { renderCalendarScreen(); buildMonthsScroll(); }
+  if (tab === 'journal') renderJournal();
+}
+
+// ============================
+// TOAST
+// ============================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ============================
+// DAILY RESET CHECK
+// ============================
+function checkDailyReset() {
+  const lastCheck = localStorage.getItem('otвык_lastCheck');
+  const today = todayKey();
+  if (lastCheck !== today) {
+    localStorage.setItem('otвык_lastCheck', today);
+    // If yesterday has no status, auto-mark as success (can edit)
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yKey = dateToKey(yesterday);
+    if (state.startDate && yKey >= state.startDate && !state.days[yKey]) {
+      state.days[yKey] = 'success';
+      saveState();
+      showToast('Вчерашний день засчитан ✅ (можно изменить в календаре)');
+    }
+  }
+}
+
+// ============================
+// BOOT
+// ============================
+const hasState = loadState();
+if (hasState && state.startDate) {
+  initApp();
+} else {
+  document.getElementById('setupScreen').style.display = 'flex';
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+});
+</script>
+</body>
+</html>
